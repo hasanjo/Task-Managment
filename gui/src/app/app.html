@@ -1,0 +1,28 @@
+<app-toast />
+@if (isLoggedIn()) {
+  <nav class="navbar">
+    <div class="nav-container">
+      <a routerLink="/dashboard" class="nav-brand">Task Management</a>
+
+      <div class="nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+        <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+        @if (isAdmin()) {
+          <a routerLink="/users" routerLinkActive="active">Users</a>
+        }
+      </div>
+
+      <div class="nav-user">
+        <span class="user-info">
+          {{ currentUser()?.name }}
+          <span class="user-role" [class.admin]="isAdmin()">{{ currentUser()?.role }}</span>
+        </span>
+        <button class="btn btn-sm btn-outline" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+}
+
+<main class="main-content" [class.no-nav]="!isLoggedIn()">
+  <router-outlet />
+</main>

@@ -1,0 +1,50 @@
+<div class="user-list-page">
+  <div class="page-header">
+    <h1>User Management</h1>
+    <a routerLink="/users/new" class="btn btn-primary">+ Add User</a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading">Loading users...</div>
+  } @else if (users().length === 0) {
+    <div class="empty-state">
+      <p>No users found.</p>
+      <a routerLink="/users/new" class="btn btn-primary">Create First User</a>
+    </div>
+  } @else {
+    <div class="users-grid">
+      @for (user of users(); track user.id) {
+        <div class="user-card">
+          <div class="user-card-header">
+            <div class="user-info-row">
+              <div class="user-avatar" [class.admin]="user.role === 'Admin'">
+                {{ user.name.charAt(0) }}
+              </div>
+              <div class="user-identity">
+                <h3>{{ user.name }}</h3>
+                <span class="user-email">{{ user.email }}</span>
+              </div>
+            </div>
+            <span class="badge" [ngClass]="getRoleBadgeClass(user.role)">
+              {{ user.role }}
+            </span>
+          </div>
+          <div class="user-card-meta">
+            <span class="meta-item">
+              <span class="meta-label">ID:</span>
+              {{ user.id.substring(0, 8) }}...
+            </span>
+          </div>
+          <div class="user-card-actions">
+            <a [routerLink]="['/users', user.id, 'edit']" class="btn btn-sm btn-outline">Edit</a>
+            <button class="btn btn-sm btn-danger" (click)="deleteUser(user.id)">Delete</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

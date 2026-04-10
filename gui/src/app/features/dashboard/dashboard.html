@@ -1,0 +1,189 @@
+<div class="dashboard">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p class="welcome-text">Welcome back, {{ currentUser()?.name }}</p>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Loading dashboard...</div>
+  } @else {
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon">&#128203;</div>
+        <div class="stat-info">
+          <span class="stat-value">{{ tasks().length }}</span>
+          <span class="stat-label">Total Tasks</span>
+        </div>
+      </div>
+      <div class="stat-card stat-pending">
+        <div class="stat-icon">&#9203;</div>
+        <div class="stat-info">
+          <span class="stat-value">{{ statusChartData()[0].count }}</span>
+          <span class="stat-label">Pending</span>
+        </div>
+      </div>
+      <div class="stat-card stat-progress">
+        <div class="stat-icon">&#9881;</div>
+        <div class="stat-info">
+          <span class="stat-value">{{ statusChartData()[1].count }}</span>
+          <span class="stat-label">In Progress</span>
+        </div>
+      </div>
+      <div class="stat-card stat-completed">
+        <div class="stat-icon">&#10003;</div>
+        <div class="stat-info">
+          <span class="stat-value">{{ statusChartData()[2].count }}</span>
+          <span class="stat-label">Completed</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+      <!-- Donut Chart -->
+      <div class="section chart-card">
+        <div class="section-header">
+          <h2>Status Distribution</h2>
+        </div>
+        @if (tasks().length === 0) {
+          <div class="empty-state">No tasks yet.</div>
+        } @else {
+          <div class="donut-container">
+            <svg viewBox="0 0 120 120" class="donut-svg">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="#f1f5f9" stroke-width="12" />
+              @for (slice of statusChartData(); track slice.label; let i = $index) {
+                @if (slice.count > 0) {
+                  <circle cx="60" cy="60" r="54" fill="none"
+                    [attr.stroke]="slice.color"
+                    stroke-width="12"
+                    [attr.stroke-dasharray]="donutOffset()[i].segment + ' ' + (CIRCUMFERENCE - donutOffset()[i].segment)"
+                    [attr.stroke-dashoffset]="-donutOffset()[i].offset"
+                    stroke-linecap="round"
+                    class="donut-segment" />
+                }
+              }
+              <text x="60" y="55" text-anchor="middle" class="donut-center-value">{{ completionRate() }}%</text>
+              <text x="60" y="70" text-anchor="middle" class="donut-center-label">Complete</text>
+            </svg>
+            <div class="donut-legend">
+              @for (slice of statusChartData(); track slice.label) {
+                <div class="legend-item">
+                  <span class="legend-dot" [style.background]="slice.color"></span>
+                  <span class="legend-label">{{ slice.label }}</span>
+                  <span class="legend-count">{{ slice.count }}</span>
+                  <span class="legend-percent">{{ slice.percent }}%</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- User Workload Bar Chart -->
+      <div class="section chart-card">
+        <div class="section-header">
+          <h2>Tasks per User</h2>
+        </div>
+        @if (userWorkload().length === 0) {
+          <div class="empty-state">No data yet.</div>
+        } @else {
+          <div class="bar-chart">
+            @for (item of userWorkload(); track item.name) {
+              <div class="bar-row">
+                <span class="bar-label">{{ item.name }}</span>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width.%]="item.percent">
+                    <span class="bar-value">{{ item.count }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Admin: Users Overview -->
+    @if (isAdmin()) {
+      <div class="section">
+        <div class="section-header">
+          <h2>Users Overview</h2>
+          <a routerLink="/users" class="btn btn-outline">Manage Users</a>
+        </div>
+        <div class="users-summary">
+          <div class="user-count-badge">
+            <span class="count">{{ users().length }}</span>
+            <span class="label">Registered Users</span>
+          </div>
+          <div class="user-count-badge">
+            <span class="count">{{ users().filter(u => u.role === 'Admin').length }}</span>
+            <span class="label">Admins</span>
+          </div>
+          <div class="user-count-badge">
+            <span class="count">{{ users().filter(u => u.role !== 'Admin').length }}</span>
+            <span class="label">Regular Users</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Enhanced Recent Tasks Table -->
+    <div class="section">
+      <div class="section-header">
+        <h2>Recent Tasks</h2>
+        <a routerLink="/tasks" class="btn btn-outline">View All Tasks</a>
+      </div>
+
+      @if (tasks().length === 0) {
+        <div class="empty-state">No tasks found.</div>
+      } @else {
+        <div class="enhanced-table-wrapper">
+          <table class="enhanced-table">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Assigned To</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (task of tasks().slice(0, 6); track task.id) {
+                <tr>
+                  <td>
+                    <div class="task-cell">
+                      <span class="task-title">{{ task.title }}</span>
+                      @if (task.description) {
+                        <span class="task-desc" [title]="task.description">{{ task.description }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td><span class="badge" [ngClass]="getStatusClass(task.status)">{{ task.status }}</span></td>
+                  <td>
+                    <div class="progress-bar">
+                      <div class="progress-fill"
+                        [style.width.%]="getProgressWidth(task.status)"
+                        [style.background]="getProgressColor(task.status)">
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar" [style.background]="getProgressColor(task.status)">
+                        {{ task.assignedToUserName.charAt(0) || '?' }}
+                      </div>
+                      {{ task.assignedToUserName }}
+                    </div>
+                  </td>
+                  <td class="date-cell">{{ task.createdAt | date:'MMM d, y' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</div>

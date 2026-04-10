@@ -1,0 +1,64 @@
+<div class="form-page">
+  <div class="page-header">
+    <h1>{{ isEditMode ? 'Edit User' : 'Create User' }}</h1>
+    <button class="btn btn-outline" (click)="router.navigate(['/users'])">Back to Users</button>
+  </div>
+
+  <div class="form-card">
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input id="name" type="text" formControlName="name" placeholder="John Doe"
+            [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
+          @if (form.get('name')?.invalid && form.get('name')?.touched) {
+            <span class="error-text">Name is required (min 2 characters)</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" placeholder="john@example.com"
+            [class.invalid]="form.get('email')?.invalid && form.get('email')?.touched" />
+          @if (form.get('email')?.invalid && form.get('email')?.touched) {
+            <span class="error-text">A valid email is required</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">{{ isEditMode ? 'New Password (leave blank to keep current)' : 'Password' }}</label>
+          <input id="password" type="password" formControlName="password" placeholder="Min 6 characters"
+            [class.invalid]="form.get('password')?.invalid && form.get('password')?.touched" />
+          @if (!isEditMode && form.get('password')?.invalid && form.get('password')?.touched) {
+            <span class="error-text">Password is required (min 6 characters)</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" formControlName="role">
+            <option value="User">User</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" (click)="router.navigate(['/users'])">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner"></span> Saving...
+          } @else {
+            {{ isEditMode ? 'Update User' : 'Create User' }}
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
